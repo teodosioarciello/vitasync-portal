@@ -1,0 +1,20 @@
+Paziente: ROSSI, MARIO - nato il 01/01/1980 Codice Fiscale (o TEAM/ENI/STP): RSSMRA80A01H703X
+Identificativo della prescrizione:
+1500A0000000000
+Prestazione:
+89010.029 - VISITA DI CONTROLLO DIABETOLOGICA
+Quesito Diagnostico:
+Storia clinica:
+Referto:
+HbA1c 6.6%
+terapia
+metformina 500 cp x 2
+Data e ora Visita:
+12/06/2023 ore 11:05
+Il medico refertatore:
+Medico Esempio
+Azienda Sanitaria Locale Salerno
+ASL SALERNO
+2-DS. ESEMPIO-DIABETOLOGIA-DR. ESEMPIO
+Visita prenotata per il 12/06/2023 ore 10:40
+Documento firmato digitalmente da MEDICO ESEMPIO il 12/06/2023 11:05.

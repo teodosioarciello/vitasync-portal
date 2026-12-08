@@ -2,11 +2,11 @@ import logging
 import re
 from pathlib import Path
 
-import fitz
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.db.models import Document, LabTest
+from app.services import lab_parsers
 from app.services.ocr import (
     extract_text_from_image,
     extract_text_from_pdf_with_ocr,
@@ -16,7 +16,7 @@ from app.services.ocr import (
 logger = logging.getLogger(__name__)
 
 LOCAL_STORAGE_ROOT = Path(settings.local_storage_path)
-PARSER_VERSION = "ocr-hardened-v1"
+PARSER_VERSION = "format-aware-v2"
 
 STATUS_WORDS = {
     "negativo",
@@ -209,6 +209,11 @@ def normalize_exam_name(raw: str) -> tuple[str, str, float]:
     return _slug(raw), _title(raw), 0.50
 
 
+# I parser per formato usano questo normalizzatore quando le loro regole non
+# riconoscono un nome (errori OCR tipo "CREATIN1NA", "HBAIC").
+lab_parsers.set_fallback_normalizer(normalize_exam_name)
+
+
 def _to_float(token: str) -> float | None:
     try:
         return float(token.replace(",", "."))
@@ -378,13 +383,12 @@ def resolve_document_path(document: Document) -> Path:
 
 
 def extract_text_from_pdf(path: Path) -> str:
-    doc = fitz.open(str(path))
-    try:
-        chunks = [page.get_text("text") for page in doc]
-    finally:
-        doc.close()
+    return lab_parsers.extract_pdf_text(path)
 
-    return "\n".join(chunks)
+
+def parse_text(text: str) -> tuple[list[dict], dict]:
+    """Riconosce il formato del referto ed estrae i valori."""
+    return lab_parsers.parse_document_text(text)
 
 
 def extract_from_document(db: Session, document: Document) -> list[LabTest]:
@@ -398,11 +402,12 @@ def extract_from_document(db: Session, document: Document) -> list[LabTest]:
 
     text = ""
     parsed: list[dict] = []
+    meta: dict = {}
     source = "none"
 
     if mime == "application/pdf":
         text = extract_text_from_pdf(path)
-        parsed = parse_lab_lines(text)
+        parsed, meta = parse_text(text)
 
         if parsed:
             source = "pdf-text"
@@ -414,14 +419,14 @@ def extract_from_document(db: Session, document: Document) -> list[LabTest]:
             ocr_text = extract_text_from_pdf_with_ocr(path)
             if ocr_text and ocr_text.strip():
                 text = f"{text}\n{ocr_text}".strip()
-                parsed = parse_lab_lines(text)
+                parsed, meta = parse_text(text)
                 source = "pdf-ocr" if parsed else "pdf-none"
             else:
                 source = "pdf-none"
 
     elif is_supported_image_mime(mime):
         text = extract_text_from_image(path)
-        parsed = parse_lab_lines(text)
+        parsed, meta = parse_text(text)
         source = "image-ocr" if parsed else "image-none"
 
     else:
@@ -453,18 +458,31 @@ def extract_from_document(db: Session, document: Document) -> list[LabTest]:
             flag=item["flag"],
             method=item["method"],
             confidence=item["confidence"],
+            previous_value_numeric=item.get("previous_value_numeric"),
+            previous_date=item.get("previous_date"),
+            notes=item.get("notes"),
             confirmed_by_user=False,
             user_corrected=False,
         )
         db.add(lt)
         created.append(lt)
 
+    # La data del prelievo/visita letta dal referto serve ai grafici nel tempo.
+    found_date = meta.get("document_date")
+    date_from_text = False
+    if document.document_date is None and found_date is not None:
+        document.document_date = found_date
+        date_from_text = True
+
     document.processing_status = "completed" if created else "pending"
     document.metadata_json = {
         **(document.metadata_json or {}),
         "parser_version": PARSER_VERSION,
         "extraction_source": source,
+        "report_format": meta.get("format"),
         "extracted_count": len(created),
+        "skipped_reported_values": meta.get("skipped_reported_values", 0),
+        "document_date_from_text": date_from_text,
         "text_chars": len(text or ""),
         "extracted_at_note": "draft bozze, conferma in Step 2",
     }
@@ -475,9 +493,10 @@ def extract_from_document(db: Session, document: Document) -> list[LabTest]:
         db.refresh(lt)
 
     logger.info(
-        "Estrazione documento %s: source=%s, parser=%s, %d valori bozza",
+        "Estrazione documento %s: source=%s, formato=%s, parser=%s, %d valori bozza",
         document.id,
         source,
+        meta.get("format"),
         PARSER_VERSION,
         len(created),
     )
