@@ -1,0 +1,72 @@
+Paziente: ROSSI, MARIO - nato il 01/01/1980 Codice Fiscale (o TEAM/ENI/STP): RSSMRA80A01H703X
+Identificativo della prescrizione:
+1500A0000000000
+Prestazione:
+89018.002 - VISITA DI CONTROLLO DIABETOLOGICA
+Quesito Diagnostico:
+Storia clinica:
+Referto:
+Poliambulatorio Esempio - Ambulatorio di Diabetologia
+Distretto Sanitario 00 - Via Esempio - 84100 Salerno - Tel. 089.000000
+dott.ssa Medico Esempio
+Salerno, 18/04/2024
+ROSSI MARIO 01/01/1980 Cartella Clinica P0000
+Esami ematochimici:
+Data
+Esame
+UM
+Valore
+18/04/2024
+Peso
+kg
+98,5
+18/04/2024
+Altezza
+cm
+178
+18/04/2024
+BMI
+Kg/m²
+31,09
+18/04/2024
+Pressione Sistolica
+mmHg
+135
+18/04/2024
+Pressione Diastolica
+Azienda Sanitaria Locale Salerno
+ASL SALERNO
+2- DS00 ESEMPIO - EQUIPE DIABETOLOGIA - CAD
+Visita prenotata per il 18/04/2024 ore 10:20
+mmHg
+85
+10/04/2024
+Emoglob.Glicata HbA1c
+%
+6,3
+10/04/2024
+Colesterolo
+mg/dl
+175
+10/04/2024
+Trigliceridi post 12h dig.
+mg/dl
+150
+18/04/2024
+Circonferenza vita
+cm
+108
+DMT2 in buon compenso. Si raccomanda aderenza alla dieta e alla terapia.
+Terapia Diabetologica:18/04/2024
+Pasto
+Farmaco
+Posologia
+Cena
+METFORMINA*60CPR 500MG
+1 cp
+Data e ora Visita: Il medico refertatore:
+18/04/2024 ore 10:45 Medico Esempio
+Azienda Sanitaria Locale Salerno
+ASL SALERNO
+2- DS00 ESEMPIO - EQUIPE DIABETOLOGIA - CAD
+Visita prenotata per il 18/04/2024 ore 10:20
